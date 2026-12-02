@@ -1,3 +1,6 @@
+# Tiny Checkers V5 "Negascout": negascout/PVS, depth 8, TT, quiescence.
+# Move ordering: TT move, captures, promotion, then central landing
+# squares and advancing men first (ordering only; result unchanged).
 import json,os,sys,urllib.request,urllib.error
 E=os.environ.get("MAKEFUN_ENV_URL") or sys.exit("MAKEFUN_ENV_URL is not set")
 F="abcdefgh"
@@ -68,6 +71,10 @@ def od(ms,b,tt):
   if m[1]:v+=sum(175 if b[c].isupper() else 100 for c in m[1])
   p=b[m[0][0]];l=m[0][-1]
   if p=='b' and l>27 or p=='w' and l<4:v+=500
+  r=l//4;f=(l%4)*2+r%2
+  v+=8-abs(f-3)-abs(r-3)
+  if p=='b':v+=r
+  elif p=='w':v+=7-r
   return -v
  return sorted(ms,key=k)
 def qs(b,s,a,be,pl):
@@ -117,6 +124,7 @@ def ch(b,s,lg):
   g=rt(b,s,d,g)
   e=TT.get((tuple(b),s))
   if e and e[3]:bm=e[3]
+ print(f"negascout: {ND[0]} nodes, {len(TT)} tt entries",file=sys.stderr)
  return mv(bm)
 def post(p,y):
  q=urllib.request.Request(E+p,data=json.dumps(y).encode(),headers={"content-type":"application/json"})
